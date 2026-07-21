@@ -1,0 +1,39 @@
+# Node modules
+**/node_modules
+
+# Environment files
+**/.env
+
+# Cloned repositories
+backend/uploads/
+
+# Vector database
+vector_db/
+
+# Logs
+*.log
+
+# Build files
+dist/
+.next/
+build/
+coverage/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# VS Code
+.vscode/
+
+backend/node_modules/
+backend/uploads/
+vector_db/
+.env
+
+backend/node_modules/
+frontend/node_modules/
+backend/uploads/
+vector_db/
+frontend/dist/
+.env
