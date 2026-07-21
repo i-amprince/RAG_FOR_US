@@ -5,7 +5,7 @@ const fs = require("fs");
 const git = simpleGit();
 
 async function cloneRepository(repoUrl) {
-    const repoName = repoUrl.split("/").pop().replace(".git", "");
+    const repoName = new URL(repoUrl).pathname.split("/").filter(Boolean).pop().replace(/\.git$/, "");
     const repoPath = path.join(__dirname, "../uploads", repoName);
 
     if (fs.existsSync(repoPath)) {

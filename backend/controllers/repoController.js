@@ -1,24 +1,41 @@
-const { processRepository } = require("../services/repoService");
+const {
+  processRepository,
+  searchRepository: searchRepositoryService,
+  answerQuestion,
+} = require("../services/repoService");
 
-const cloneRepo = async (req, res) => {
-    try {
-        const { repoUrl } = req.body;
+async function cloneRepository(req, res, next) {
+  try {
+    const { repoUrl } = req.body;
 
-        if (!repoUrl) {
-            return res.status(400).json({
-                message: "Repository URL required"
-            });
-        }
+    const result = await processRepository(repoUrl);
 
-        const result = await processRepository(repoUrl);
+    res.status(200).json(result);
+  } catch (error) {
+    next(error);
+  }
+}
 
-        res.json(result);
+async function searchRepository(req, res, next) {
+  try {
+    const result = await searchRepositoryService(req.body);
+    res.status(200).json({ success: true, ...result });
+  } catch (error) {
+    next(error);
+  }
+}
 
-    } catch (err) {
-        res.status(500).json({
-            message: err.message
-        });
-    }
+async function askRepository(req, res, next) {
+  try {
+    const result = await answerQuestion(req.body);
+    res.status(200).json({ success: true, ...result });
+  } catch (error) {
+    next(error);
+  }
+}
+
+module.exports = {
+  cloneRepository,
+  searchRepository,
+  askRepository,
 };
-
-module.exports = { cloneRepo };
