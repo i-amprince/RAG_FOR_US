@@ -1,22 +1,19 @@
-const { cloneRepository } = require("./gitService");
-const { scanRepository } = require("./scanService");
-const { readRepository } = require("./readerService");
+const { ingestRepository } = require("./ingestion/ingestionService");
 
 async function processRepository(repoUrl) {
-    const { repoName, repoPath } = await cloneRepository(repoUrl);
+  const startTime = Date.now();
 
-    const files = scanRepository(repoPath);
+  const { repoName, files, chunks } = await ingestRepository(repoUrl);
 
-    const fileContents = readRepository(files);
-
-    return {
-        repoName,
-        repoPath,
-        totalFiles: fileContents.length,
-        files: fileContents
-    };
+  return {
+    success: true,
+    repository: repoName,
+    filesScanned: files.length,
+    chunksCreated: chunks.length,
+    processingTime: `${Date.now() - startTime} ms`,
+  };
 }
 
 module.exports = {
-    processRepository
+  processRepository,
 };
