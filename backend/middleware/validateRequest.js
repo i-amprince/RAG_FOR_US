@@ -36,4 +36,19 @@ function validateSearchRequest(req, res, next) {
   return next();
 }
 
-module.exports = { validateRepoUrl, validateSearchRequest };
+function validateReviewRequest(req, res, next) {
+  const { repoName, diff } = req.body || {};
+
+  if (typeof repoName !== "string" || !repoName.trim()) {
+    return next(new AppError("repoName is required.", 400));
+  }
+  if (typeof diff !== "string" || !diff.trim()) {
+    return next(new AppError("diff is required and must be a non-empty string.", 400));
+  }
+
+  req.body.repoName = repoName.trim();
+  req.body.diff = diff;
+  return next();
+}
+
+module.exports = { validateRepoUrl, validateSearchRequest, validateReviewRequest };

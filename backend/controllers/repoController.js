@@ -71,10 +71,22 @@ async function askRepository(req, res, next) {
   }
 }
 
+const { reviewPullRequest } = require("../services/reviewService");
+
+async function reviewRepository(req, res, next) {
+  try {
+    const result = await reviewPullRequest(req.body);
+    res.status(200).json({ success: true, ...result });
+  } catch (error) {
+    next(error);
+  }
+}
+
 module.exports = {
   cloneRepository,
   startIngestion,
   getIngestionStatus,
   searchRepository,
   askRepository,
+  reviewRepository,
 };

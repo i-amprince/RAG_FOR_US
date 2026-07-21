@@ -8,12 +8,14 @@ async function processRepository(repoUrl) {
   const startTime = Date.now();
 
   const { repoName, files, chunks } = await ingestRepository(repoUrl);
-  const vectorStore = await saveVectors(repoName, chunks);
+  // Remove duplicate chunks by hash (in case of incremental)
+  const uniqueChunks = Object.values(Object.fromEntries(chunks.map(c => [c.hash, c])));
+  const vectorStore = await saveVectors(repoName, uniqueChunks);
 
   logger.info("Repository indexed", {
     repository: repoName,
     filesScanned: files.length,
-    chunksCreated: chunks.length,
+    chunksCreated: uniqueChunks.length,
     embeddingDimension: vectorStore.dimension,
   });
 
@@ -21,7 +23,7 @@ async function processRepository(repoUrl) {
     success: true,
     repository: repoName,
     filesScanned: files.length,
-    chunksCreated: chunks.length,
+    chunksCreated: uniqueChunks.length,
     embeddingDimension: vectorStore.dimension,
     processingTime: `${Date.now() - startTime} ms`,
   };

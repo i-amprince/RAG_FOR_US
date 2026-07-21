@@ -13,11 +13,33 @@ async function saveVectors(repoName, chunks) {
   await fs.mkdir(vectorDbPath, { recursive: true });
   const targetPath = getStorePath(repoName);
   const temporaryPath = `${targetPath}.${process.pid}.tmp`;
+
+  // Load previous store for incremental update
+  let prevChunks = [];
+  try {
+    const prev = JSON.parse(await fs.readFile(targetPath, "utf8"));
+    prevChunks = prev.chunks || [];
+  } catch {}
+
+  // Build a map of previous chunks by hash
+  const prevChunkMap = Object.fromEntries(prevChunks.map(c => [c.hash, c]));
+  // Only keep new/changed chunks
+  const newChunks = chunks.map(chunk => {
+    if (chunk.hash && prevChunkMap[chunk.hash] && prevChunkMap[chunk.hash].embedding) {
+      return { ...chunk, embedding: prevChunkMap[chunk.hash].embedding };
+    }
+    return chunk;
+  });
+
+  // Remove deleted chunks
+  const hashes = new Set(chunks.map(c => c.hash));
+  const finalChunks = newChunks.filter(c => hashes.has(c.hash));
+
   const record = {
     repository: repoName,
     createdAt: new Date().toISOString(),
-    dimension: chunks[0]?.embedding?.length || 0,
-    chunks,
+    dimension: finalChunks[0]?.embedding?.length || 0,
+    chunks: finalChunks,
   };
 
   await fs.writeFile(temporaryPath, JSON.stringify(record), "utf8");

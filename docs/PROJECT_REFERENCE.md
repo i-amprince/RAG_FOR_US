@@ -6,11 +6,13 @@
 - Scan source files and ignore generated folders.
 - Chunk JS/TS code by AST function/class boundaries.
 - Fallback text chunking for non-JS files.
-- Generate embeddings using Ollama `nomic-embed-text`.
+- Generate embeddings using Ollama `nomic-embed-text` (with content-hash caching).
 - Store vectors locally in `vector_db`.
 - Search chunks by similarity.
 - Ask questions using retrieved chunks + Ollama LLM.
-- Simple React frontend for ingest, search, and ask.
+- PR review endpoint: submit a git diff for review, get structured comments.
+- Incremental re-indexing: only changed/new chunks are embedded, deleted chunks are removed.
+- Simple React frontend for ingest, search, ask, and PR review.
 
 ## Main Flow
 
@@ -39,7 +41,7 @@ Repo URL
 
 - `backend/routes/repoRoutes.js`
   Defines repo APIs:
-  `POST /clone`, `POST /ingest`, `GET /jobs/:jobId`, `POST /search`, `POST /ask`.
+  `POST /clone`, `POST /ingest`, `GET /jobs/:jobId`, `POST /search`, `POST /ask`, `POST /review` (PR review).
 
 - `backend/controllers/repoController.js`
   Receives requests and calls service functions.
@@ -63,14 +65,14 @@ Repo URL
   Runs ingestion in background jobs so frontend does not wait on one long request.
 
 - `backend/services/embeddingService.js`
-  Generates embeddings using Ollama.
+  Generates embeddings using Ollama. Caches embeddings by content hash in `vector_db/embeddings-cache.json`.
 
 - `backend/services/vectorStoreService.js`
-  Saves and searches vector chunks in local JSON files.
+  Saves and searches vector chunks in local JSON files. Supports incremental updates (only changed chunks re-embedded, deleted chunks removed).
 
 - `backend/services/repoService.js`
   High-level repo operations:
-  index repo, search repo, answer question.
+  index repo (incremental, hash-based), search repo, answer question.
 
 - `backend/services/llmService.js`
   Sends retrieved context to Ollama chat model.
@@ -117,7 +119,7 @@ Repo URL
 
 - `frontend/src/main.jsx`
   Main React app:
-  ingest repo, poll job status, search chunks, ask RAG.
+  ingest repo, poll job status, search chunks, ask RAG, submit PR review diffs and display review comments.
 
 - `frontend/src/styles.css`
   Simple styling.

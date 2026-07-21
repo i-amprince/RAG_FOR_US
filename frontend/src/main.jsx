@@ -60,6 +60,8 @@ function App() {
   const [ingestJob, setIngestJob] = useState(null);
   const [searchResult, setSearchResult] = useState(null);
   const [askResult, setAskResult] = useState(null);
+  const [diff, setDiff] = useState("");
+  const [reviewResult, setReviewResult] = useState(null);
   const [loadingAction, setLoadingAction] = useState("");
 
   async function runAction(actionName, request) {
@@ -149,6 +151,19 @@ function App() {
     if (data) {
       setAskResult(data);
       setStatus("Answer generated.");
+    }
+  }
+
+  async function handleReview(event) {
+    event.preventDefault();
+    setStatus("Reviewing diff...");
+    setReviewResult(null);
+    const data = await runAction("review", () =>
+      postJson("/repo/review", { repoName, diff })
+    );
+    if (data) {
+      setReviewResult(data.comments || []);
+      setStatus("Review complete.");
     }
   }
 
@@ -257,6 +272,34 @@ function App() {
           <ResultList results={searchResult.results || []} showContent />
         </section>
       )}
+      <section className="panel">
+        <h2>3. PR Review</h2>
+        <form className="form-grid" onSubmit={handleReview}>
+          <label>
+            Repository name
+            <input value={repoName} onChange={e => setRepoName(e.target.value)} />
+          </label>
+          <label className="wide">
+            Paste unified diff
+            <textarea value={diff} onChange={e => setDiff(e.target.value)} rows="8" />
+          </label>
+          <button disabled={isBusy} type="submit">
+            {loadingAction === "review" ? "Reviewing..." : "Review Diff"}
+          </button>
+        </form>
+        {reviewResult && (
+          <div>
+            <h3>Review Comments</h3>
+            <ul>
+              {reviewResult.map((c, i) => (
+                <li key={i}>
+                  <strong>{c.file} [{Array.isArray(c.line) ? c.line.join('-') : c.line}]</strong>: {c.comment}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </section>
     </main>
   );
 }
